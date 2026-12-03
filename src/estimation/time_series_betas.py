@@ -1,5 +1,5 @@
 """
-Step 2: time-series betas (naive version, full period).
+Time-series betas (naive version, full period).
 
 For each firm i, run OLS on all its available months:
     ret_excess(i,t) = alpha(i) + beta(i) * mktrf(t) + e(i,t)
