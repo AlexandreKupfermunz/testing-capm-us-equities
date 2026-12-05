@@ -3,3 +3,6 @@ data/processed/
 __pycache__/
 .ipynb_checkpoints/
 .DS_Store
+
+# Data tables: derived from licensed WRDS data, kept local
+*.csv
