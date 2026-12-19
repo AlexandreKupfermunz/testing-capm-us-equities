@@ -1,0 +1,461 @@
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------------------------------------------
+% Testing the CAPM on large U.S. equities
+% Compile from the report/ folder: pdflatex main.tex (twice)
+% Figures are read from ../results/figures/
+% ---------------------------------------------------------------
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+
+\graphicspath{{../results/figures/}}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=1pt,topsep=2pt,parsep=0pt}
+\setlength{\parskip}{2pt}
+\setlength{\parindent}{0pt}
+
+\newcommand{\pct}{\,\%}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\small Alexandre Kupfermunz}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ---------- Section style ----------
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.4em}{0.6em}
+
+\begin{document}
+
+% ---------- Title block ----------
+\begin{center}
+    {\LARGE\bfseries Testing the CAPM on Large U.S. Equities:}\\[0.8em]
+    {\large Is the Model Wrong, or Are The Estimators?}
+\end{center}
+\vspace{0.5em}
+
+% ===============================================================
+\section{Data}
+% ===============================================================
+
+\textbf{Universe.} I select the 100 largest firms by market capitalization in December 1999 (CRSP
+monthly file, common shares on NYSE, AMEX and Nasdaq, share classes summed per firm). Selecting
+today's largest firms instead would introduce survivorship and look-ahead bias and would push the
+average return and intercept upward. I then use monthly returns from January 2000 to December 2024
+(300 months), including delisting returns.
+
+\textbf{Market and risk-free rate.} The market return is that of the value-weighted CRSP index of all
+U.S.\ stocks, and the risk-free rate is that of one-month U.S.\ T-bills. Kenneth French data library
+(available through WRDS) provides the monthly T-bill rates. All regressions use excess returns.
+
+\textbf{Missing histories.} Of the 100 largest market capitalisation firms in December 1999 only 58
+made it through all 300 months. Firms that disappear are kept if they have at least 36 months of
+return data. Eleven firms delisted with fewer than 36 months and are excluded: nine firms were
+acquired (e.g., Warner-Lambert, GTE, Compaq) and two went bankrupt (Enron, WorldCom). The direction and
+size of this bias are unclear. We end up with 89 firms. Appendix~\ref{app:robust}
+repeats the main tests with 24 and 60 months.
+
+% ===============================================================
+\section{Time-series betas}
+% ===============================================================
+
+For each firm, I estimate the time-series beta with OLS using the entire available history:
+\begin{equation}
+R_{i,t}-R_{f,t} = \alpha_i + \beta_i\,(R_{m,t}-R_{f,t}) + \varepsilon_{i,t}.
+\end{equation}
+The betas are fairly spread out: mean = 1.14, median = 1.16, stdev = 0.60, min = $-0.02$,
+max = 2.98, and 80\pct\ of them are between 0.42 and 1.73. On average, only about 0.27 of the
+variance of the dependent variable can be explained by the independent variable, meaning most of
+the risk of a stock is firm-specific (i.e.\ not systematic). Betas are imprecise: the average standard
+error is 0.15 (OLS) and 0.19 (using Newey-West standard errors, which account for the serial
+correlation and heteroskedasticity in the residuals). Only 2 of 89 alphas have $|t|>2$, fewer than
+the 4 expected by chance at 5\pct.
+
+\textbf{How representative is the sample of the market?} The 100 firms make up 58\pct\ of the total
+CRSP market capitalization as of December 1999 (54\pct\ for the 89 firms kept). The
+capitalization-weighted average beta of the 89 firms is 1.11. The beta of a portfolio with weights
+given by December 1999 market capitalisation is 1.04 and the $R^2$ is 0.87. The sample tracks the
+market well, with slightly more systematic risk: large firms in 1999 were heavily tilted towards
+technology.
+
+\clearpage
+% ===============================================================
+\section{Cross-sectional test of the CAPM}
+% ===============================================================
+
+The second pass regresses average excess returns on betas:
+\begin{equation}
+\bar{r}_i = \gamma_0 + \gamma_1 \beta_i + \gamma_2 \beta_i^2 + \gamma_3 \sigma^2(\varepsilon_i) + u_i .
+\end{equation}
+
+The CAPM predicts $\gamma_0=0$ and $\gamma_1=\bar{r}_m$ (the average market excess return, 0.595\pct\
+per month over 2000-2024 and 0.807\pct\ over 2005-2024), $\gamma_2=0$ and $\gamma_3=0$.
+I first run the naive regression, then I check whether its conclusions survive two corrections:
+beta-sorted portfolios (Black, Jensen and Scholes), which reduce the errors in variables, and the
+Fama-MacBeth test. In the Fama-MacBeth procedure with rolling betas, $\beta$'s are estimated on the
+60 months before each month = no look-ahead estimation. The portfolios are formed each January from
+2005 to 2024 on betas from the previous 60 months.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Second-pass regressions, beta only (\% per month, $t$-statistics in parentheses). FM: Fama-MacBeth.}
+\label{tab:cs}
+\begin{tabular}{llccc}
+\toprule
+Method & Assets, period & $\gamma_0$ & $\gamma_1$ & $t(\gamma_1=\bar r_m)$ \\
+\midrule
+Naive OLS & 89 stocks, 2000-2024 & 0.82 (5.2) & $-0.36$ ($-2.9$) & $-7.7$ \\
+Naive OLS & 81 stocks, 2005-2024 & 1.18 (4.4) & $-0.65$ ($-2.8$) & $-6.2$ \\
+Naive OLS & 10 beta portfolios, 2005-2024 & 0.44 (2.0) & 0.36 (1.8) & $-2.2$ \\
+\midrule
+FM, fixed betas & stocks, 2000-2024 & 0.75 (3.0) & $-0.11$ ($-0.3$) & $-2.0$ \\
+FM, fixed betas & stocks, 2005-2024 & 0.93 (2.6) & $-0.13$ ($-0.3$) & $-2.0$ \\
+FM, rolling 60-month betas & stocks, 2005-2024 & 0.45 (1.5) & 0.35 (0.9) & $-1.2$ \\
+FM & 10 beta portfolios, 2005-2024 & 0.44 (1.3) & 0.36 (0.7) & $-0.9$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{-0.3cm}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.74\textwidth]{sml.png}
+\vspace{-0.2cm}
+\caption{Security market line. Left: 89 stocks, 2000-2024. Right: 10 beta-sorted portfolios,
+2005-2024. Solid line: estimated; dashed line: CAPM prediction.}
+\label{fig:sml}
+\end{figure}
+
+\vspace{-0.2cm}
+\textbf{(d) Linearity.} $\gamma_2$ is never significantly different from 0. Naive regression shows
+$\gamma_2=-0.19$, $t=-1.5$; Fama-MacBeth $|t|<0.8$. There is no evidence of a non-linear relation.
+
+\textbf{(e) Price of beta risk.} The naive slope is negative and far below the premium ($t=-7.7$).
+With portfolios and rolling betas the slope becomes positive (0.35-0.36) and is not significantly
+different from the premium at 5\pct, but not from zero either: the tests have low power.
+
+\textbf{(f) Intercept.} The intercept should be zero in the CAPM. Since it is statistically significantly
+away from zero in the naive regressions (0.82\pct\ per month), the CAPM does not perform well there.
+With rolling betas and portfolios, Fama-MacBeth intercepts are not significant and smaller in absolute
+value.
+\clearpage
+\textbf{(g) Specific risk.} Residual variance is significant in the naive regression
+($\gamma_3=-0.23$, $t=-4.0$), but isn't significantly different from zero with the Fama-MacBeth
+procedure ($|t|<1$). This comes from the unbalanced panel: firms that drop out of the panel early on
+have high residual volatility and poor returns (correlation $-0.42$ between months of data and
+residual volatility).
+
+\textbf{Joint test.} The F-statistic to test that all the ten portfolios have zero alphas is
+$F(10,229)=1.33$, $p$-value $=0.21$, and the average of the absolute values of the ten estimated
+alphas is 0.20\pct\ per month.
+
+\textbf{Interpretation.} There is evidence of errors in variables in the estimation (the attenuation
+factor is between 0.86 and 0.91 for $\gamma_1$), but attenuation factors of 0.86-0.91 do not manage to
+change the positive sign of $\gamma_1$ into a negative one. The naive panel is unbalanced (because
+firms disappear early on) and uses full-period betas (i.e.\ it's throwing in look-ahead too), and the
+sample starts in the late nineties, near the top of the internet bubble. The results strongly depend
+on the method used to estimate risks: \emph{using other methods we cannot reject the CAPM, but the
+estimate of the premium is not significantly above zero.} Lastly, the pre-ranking betas range from
+0.32 to 2.33, whereas the post-ranking betas range from 0.57 to 1.64, indicating how unstable and
+noisy the betas are.
+
+% ===============================================================
+\section{Mean-variance frontier and passive investing}
+% ===============================================================
+
+\textbf{In sample.} To estimate a full covariance matrix I use the 58 firms with all 300 months
+(this panel is survivorship biased, so the picture is too optimistic). Figure~\ref{fig:mv} presents the
+mean-variance frontiers of the investment opportunity set, with and without the possibility of
+shorting. The market portfolio has a Sharpe ratio of 0.45 and is clearly inside the frontier. At
+maximum Sharpe ratio (1.61), the tangency portfolio has a gross leverage of 6.7, with weights ranging
+from $-44\pct$ to 37\pct. Without short sales the tangency portfolio achieves a Sharpe ratio of 0.95,
+however with only 12 stocks.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\textwidth]{mean_variance.png}
+\vspace{-0.2cm}
+\caption{Mean-variance diagram, 58 firms with 300 months, annualised excess returns. Labels give
+Sharpe ratios. The line is the passive strategy combining the risk-free asset and the market.}
+\label{fig:mv}
+\end{figure}
+
+\vspace{-0.2cm}
+\textbf{Passive investing.} Under the CAPM, the market is the tangency portfolio and every investor
+should hold a mix of the risk-free asset and the market. The line representing this passive strategy
+is also included in Figure~\ref{fig:mv}. Figure~\ref{fig:mv}'s frontier looks quite different than what
+we'd expect under the CAPM, but since it uses future returns of surviving firms, it is not a strong
+reason for scepticism w.r.t.\ efficiency. Anyway, having more assets in the portfolio leads to less
+risk: the volatility of a randomly chosen EW portfolio falls from 31\pct\ (one stock) to 19\pct\
+(10 stocks) and close to 18\pct\ (20 stocks), compared to the market's 15.9\pct\ (Appendix,
+Figure~\ref{fig:div}).
+
+\textbf{Out of sample (2010-2024).} I estimate monthly means and covariances on a rolling 120 months
+of history (firms with complete history only) and hold the weights for one year. Firms that get
+delisted are treated as if their position were held in cash from the time of delisting. From
+Table~\ref{tab:oos} it appears that the tangency portfolio performs poorly out-of-sample: its Sharpe is
+only 0.37 whereas the market portfolio has Sharpe 0.86. It looks like estimating expected returns with
+only 120 months of data adds too much noise to allow for useful optimization. Using only the estimated
+covariance matrix, the GMV strategy fares better than the market. Shrinkage and a no-short-sale
+constraint help to reduce leverage and risk. DeMiguel et al.\ (2009) find that $1/N$ is hard to beat;
+here $1/N$ does slightly worse than the market, while the GMV rules have higher Sharpe ratios
+(tested in Section~6).
+
+\begin{table}[H]
+\centering
+\small
+\caption{Out-of-sample performance, 2010-2024 (180 months, annualised excess returns).
+$p$: block-bootstrap $p$-value of the Sharpe difference with the market.}
+\label{tab:oos}
+\begin{tabular}{lcccccc}
+\toprule
+Strategy & Mean & Volatility & Sharpe & Beta & Gross leverage & $p$ \\
+\midrule
+Market & 13.0\pct & 15.1\pct & 0.86 & 1.00 & 1.0 & \\
+$1/N$ & 12.3\pct & 15.3\pct & 0.80 & 0.96 & 1.0 & 0.58 \\
+GMV, sample covariance & 17.6\pct & 16.0\pct & 1.10 & 0.60 & 4.7 & 0.26 \\
+GMV, Ledoit-Wolf & 14.4\pct & 12.6\pct & 1.14 & 0.56 & 2.1 & 0.17 \\
+GMV, no short sales & 11.5\pct & 12.1\pct & 0.96 & 0.60 & 1.0 & 0.60 \\
+Tangency, sample & 12.2\pct & 32.7\pct & 0.37 & 0.52 & 11.1 & 0.14 \\
+Tangency, Ledoit-Wolf & 10.8\pct & 22.6\pct & 0.48 & 0.52 & 5.1 & 0.20 \\
+Tangency, no short sales & 15.9\pct & 14.2\pct & 1.12 & 0.68 & 1.0 & 0.15 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ===============================================================
+\section{Alphas and the value effect}
+% ===============================================================
+
+I measure book-to-market (B/M) in December 1999 with Compustat and the CRSP-Compustat link.
+Fama-French book equity computed from Compustat data is used, computed for the last fiscal year ending
+by June 1999 (no look-ahead allowed), and divided by the firm's market capitalisation. Two firms have
+negative book equity and are thus excluded (87 firms remain in the sample). Larger firms in 1999 were
+for the most part growth stocks. The median B/M ratio was 0.13 and the maximum B/M ratio was 0.80
+(Berkshire Hathaway). Lastly, I regress the CAPM alphas on B/M:
+$\hat\alpha_i = c_0 + c_1\, x_i + u_i$, with $x_i=\text{B/M}_i$ or $\log(\text{B/M}_i)$ and standard
+errors corrected for heteroskedasticity (HC1).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth]{alpha_bm.png}
+\vspace{-0.2cm}
+\caption{Monthly CAPM alphas (2000-2024) against book-to-market in December 1999, 87 firms.}
+\label{fig:bm}
+\end{figure}
+
+\vspace{-0.2cm}
+\textbf{Results.} Using $\log(\text{B/M})$, $c_1=0.0012$ (per unit of $\log(\text{B/M})$), which is
+positive but not significantly different from zero ($t=1.65$, $R^2=4\pct$). When we use levels B/M
+instead of $\log(\text{B/M})$ we find $c_1=0.0062$ ($t=1.17$), which is positive but again not
+significantly different from zero. This regression is quite sensitive to which exact firms make it into
+the B/M sorting in 1999 -- e.g., the two internet firms, CMGI and ICGE, have very low B/M's. If we take
+them out the log slope drops sharply: $c_1=0.0004$ ($t=0.50$). This check was chosen after looking at
+the plot, so it is a sensitivity check, not the main result.
+\clearpage
+\textbf{Fama-French three-factor model.} Adding SMB and HML raises the average $R^2$ from 0.27 to
+0.34. The slope of FF3 alphas on $\log(\text{B/M})$ becomes $-0.0005$ ($t=-0.44$). The clearest result
+is that the HML loadings follow B/M closely (slope 0.40, $t=6.9$, $R^2=43\pct$): from $-0.25$ in the
+lowest B/M quintile to $+0.83$ in the highest. Finally, since we are investigating a possible value
+effect, we present also a joint test whether the alphas of five B/M portfolios are all zero.
+Surprisingly, this joint test does not even reject the null hypothesis for either model. For the
+CAPM, the joint F-statistic equals 1.08 and has a $p$-value of 0.37; for FF3, the F-statistic equals
+1.30 and has a $p$-value of 0.27. FF3 does not lead to smaller alphas either: the average absolute
+alpha is about the same as for the CAPM. As to the predictive power of B/M, the signs are correct but
+$t$-statistics are too small to be reliable. \emph{With FF3 the point estimate shifts and becomes
+negative, consistent with the idea that the B/M related effect is incorporated into the HML factor.}
+These tests have low power because there are only 87 stocks (and only one formation date): the
+$p$-values are large.
+
+% ===============================================================
+\section{Portfolio recommendation}
+% ===============================================================
+
+I recommend a long-only global minimum variance (GMV) portfolio, rebalanced yearly, with the market
+portfolio as benchmark. Optimising on estimated means fails out of sample (tangency portfolio
+Sharpe = 0.37). The GMV portfolio does not make use of the estimated mean returns, which are much less
+precisely estimated than the covariance matrix. The long-only GMV achieves a Sharpe ratio of 0.96 with
+no leverage, has a portfolio standard deviation of 12.1\pct\ whereas the market's is 15.1\pct, and a
+beta of 0.60. Ledoit-Wolf GMV does slightly better (1.14) but needs short positions (gross leverage
+2.1).
+
+This finding does not hold up to the bootstrapping exercise, however (Table~\ref{tab:oos}). A circular
+block bootstrap of Sharpe differences (10{,}000 draws, blocks of 6 months) gives $p$-values of 0.60
+(long-only GMV vs.\ market) and 0.17 (Ledoit-Wolf GMV vs.\ market), and no rule is significantly
+different from the market. I still recommend the long-only GMV: it gives lower volatility at a
+similar Sharpe ratio, consistent with Section~3 (we cannot reject that the market is efficient).
+
+% ===============================================================
+\section{Validity of the analysis and research directions}
+% ===============================================================
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{Errors in variables.} The attenuation (decrease in magnitude of the coefficient) produced
+by noisy $\beta$'s is moderate (attenuation factor 0.86 to 0.91). Portfolios and Fama-MacBeth reduce
+the problem; a Shanken correction of the Fama-MacBeth standard errors was not applied.
+\item \textbf{Small sample size.} With (only) 300 monthly observations and an 8\pct\ residual standard
+deviation, an alpha would need to be about 11\pct\ per year to be significant at the 5\pct\ level.
+Not rejecting the CAPM reflects large standard errors, not evidence that it holds.
+\item \textbf{Sample.} The panel structure with 100 firms fixed in 1999 implies an unbalanced panel, and
+the frontier and out-of-sample tests use surviving firms only. It is also important to note that the
+results are sensitive to the cut-off, since the difference in size between the 100th and 101st largest
+firms is only 0.2\pct. With a minimum of 24 months the naive slope is more negative ($-0.0065$); with
+a minimum of 60 months it stays at almost its original value ($-0.0035$) (Appendix~\ref{app:robust}).
+\item \textbf{Sample period.} The naive slope may be negative because the sample starts at the peak of
+the internet bubble, which may also explain the fragile value result.
+\item \textbf{Roll critique.} We use the CRSP index, which is only a rough approximation of the true
+market portfolio, so any rejection of the CAPM may also be a rejection of the proxy.
+\item \textbf{Dynamic behaviour.} Betas, covariances and other model parameters change over time. The
+out-of-sample test does not take into account any possible transaction costs that would prevent an
+investor from tracking the optimal portfolio, and covers only 15 years.
+\end{itemize}
+
+\textbf{Research directions.} Estimate a conditional CAPM using dynamic models for the conditional
+betas (e.g.\ using DCC-GARCH or a Kalman filter); use a much larger number of stocks, rebuilt every year
+and including delisting returns (removing survivorship bias); perform more sub-period analyses (e.g.,
+excluding 2000-2002); and compare Sharpe ratios over longer sample periods.
+
+% ===============================================================
+
+\newpage
+\appendix
+\section{Appendix}
+% ===============================================================
+
+\subsection{Robustness to the minimum number of months}
+\label{app:robust}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Main results for three minimum histories (full period 2000-2024). Slopes in monthly
+decimals; $t$-statistics in parentheses (OLS for $\gamma$, HC1 for alpha slopes).}
+\begin{tabular}{lccc}
+\toprule
+Minimum months & 24 & 36 (main) & 60 \\
+\midrule
+Firms & 93 & 89 & 87 \\
+Beta: mean / median & 1.15 / 1.16 & 1.14 / 1.16 & 1.15 / 1.16 \\
+Beta: standard deviation & 0.61 & 0.60 & 0.60 \\
+Average SE of beta & 0.172 & 0.146 & 0.144 \\
+$\gamma_0$ & 0.0094 (2.73) & 0.0082 (5.18) & 0.0080 (5.03) \\
+$\gamma_1$ & $-0.0065$ ($-2.44$) & $-0.0036$ ($-2.88$) & $-0.0035$ ($-2.86$) \\
+$t(\gamma_1 = \bar r_m)$ & $-4.69$ & $-7.71$ & $-7.69$ \\
+Cross-sectional $R^2$ & 0.06 & 0.09 & 0.09 \\
+Firms with B/M & 87 & 87 & 85 \\
+Alpha on $\log(\text{B/M})$ & 0.0012 (1.65) & 0.0012 (1.65) & 0.0009 (1.15) \\
+Alpha on B/M & 0.0062 (1.17) & 0.0062 (1.17) & 0.0016 (0.33) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Betas do not depend on the threshold; the firms added with 24 months only have noisier betas.
+The qualitative naive result (positive intercept, negative slope far below the premium) holds for all
+three thresholds. The B/M slope stays positive and never significant.
+
+\subsection{Full second-pass model}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Second pass with $\beta$, $\beta^2$ and residual variance (monthly decimals, $t$ in parentheses).}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccc}
+\toprule
+Version & $\gamma_0$ & $\gamma_1$ & $\gamma_2$ & $\gamma_3$ & $R^2$ \\
+\midrule
+Naive, 89 stocks, 2000-2024 & 0.0050 (2.17) & 0.0041 (1.13) & $-0.0019$ ($-1.47$) & $-0.230$ ($-3.95$) & 0.25 \\
+Naive, 81 stocks, 2005-2024 & 0.0070 (1.58) & 0.0013 (0.15) & 0.0004 (0.09) & $-0.388$ ($-3.28$) & 0.41 \\
+FM, fixed betas, 2000-2024 & 0.0060 (1.82) & 0.0027 (0.39) & $-0.0009$ ($-0.33$) & $-0.156$ ($-0.89$) & \\
+FM, fixed betas, 2005-2024 & 0.0048 (1.02) & 0.0081 (0.85) & $-0.0031$ ($-0.73$) & $-0.179$ ($-0.92$) & \\
+FM, rolling betas, 2005-2024 & 0.0075 (1.97) & $-0.0019$ ($-0.27$) & 0.0025 (0.77) & $-0.204$ ($-0.71$) & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+With ten portfolios, four parameters are estimated from ten points and all standard errors are very
+large (no coefficient has $|t|>0.4$), so this version is not informative.
+
+\subsection{Beta-sorted portfolios (2005-2024)}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Pre-ranking and post-formation betas of the ten portfolios (returns and alphas in \% per month).}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccccccc}
+\toprule
+Portfolio & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 \\
+\midrule
+Pre-ranking $\beta$ & 0.32 & 0.50 & 0.65 & 0.83 & 1.00 & 1.12 & 1.26 & 1.42 & 1.73 & 2.33 \\
+Post-formation $\beta$ & 0.57 & 0.52 & 0.68 & 0.93 & 1.05 & 1.12 & 1.12 & 1.37 & 1.25 & 1.64 \\
+Mean excess return (\%) & 0.67 & 0.69 & 0.65 & 0.93 & 0.85 & 0.42 & 0.64 & 1.10 & 1.20 & 0.98 \\
+Alpha (\%) & 0.21 & 0.27 & 0.10 & 0.17 & 0.01 & $-0.49$ & $-0.27$ & 0.00 & 0.19 & $-0.34$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Fama-French three-factor model on B/M portfolios}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Five equal-weighted B/M portfolios formed in December 1999 (2000-2024, monthly alphas in \%).}
+\begin{tabular}{lccccc}
+\toprule
+B/M quintile & 1 (low) & 2 & 3 & 4 & 5 (high) \\
+\midrule
+CAPM alpha ($t$) & $-0.27$ ($-0.97$) & 0.23 (1.86) & 0.00 ($-0.03$) & 0.10 (0.63) & $-0.14$ ($-0.50$) \\
+FF3 alpha ($t$) & $-0.23$ ($-0.86$) & 0.24 (1.94) & $-0.02$ ($-0.14$) & 0.03 (0.22) & $-0.29$ ($-1.39$) \\
+HML loading & $-0.25$ & $-0.02$ & 0.09 & 0.43 & 0.83 \\
+SMB loading & 0.28 & $-0.12$ & $-0.07$ & $-0.23$ & $-0.10$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Diversification and out-of-sample wealth}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\textwidth]{diversification.png}
+\caption{Average volatility of random equal-weighted portfolios (1{,}000 draws) against the number
+of stocks, 58 firms with 300 months. Dashed line: market.}
+\label{fig:div}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{oos_wealth.png}
+\caption{Cumulative out-of-sample excess wealth, 2010-2024, log scale. Black: strategy; grey: market.}
+\label{fig:oos}
+\end{figure}
+
+\subsection{Methods and reproducibility}
+
+Time-series standard errors: OLS and Newey-West with $\lfloor 4(T/100)^{2/9}\rfloor$ lags.
+Fama-MacBeth $t$-statistics: mean of the monthly $\gamma$ divided by its standard error
+$s(\gamma)/\sqrt{T}$. Ledoit-Wolf: shrinkage toward a scaled identity (scikit-learn).
+Sharpe test: circular block bootstrap with blocks of 6 months and 10{,}000 draws, same months for all
+strategies. All results can be reproduced with the scripts in \texttt{src/} (order given in the
+README); data come from WRDS (CRSP, Compustat, Fama-French) and are not redistributed.
+
+\end{document}
